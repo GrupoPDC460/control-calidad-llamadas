@@ -157,6 +157,13 @@ body.cq-gestor nav button:not(:nth-child(3)){display:none}
 .ext-t td{padding:5px 8px!important}.ext-t input{width:90px;padding:5px 8px}
 .mf-card{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.mf-card select{max-width:240px}.mf-card label{margin:0}.mf-card small{color:var(--mu);flex:1 1 260px}
 .f3{grid-template-columns:1fr 1fr 1fr}@media(max-width:700px){.f3{grid-template-columns:1fr}}
+
+.eml-box.eml-wide{max-width:640px;width:100%;max-height:92vh;overflow:auto}
+.eml-prev table{width:auto!important;margin:0!important}.eml-prev table td,.eml-prev table th{border:0!important;text-align:left!important;white-space:normal!important}
+.eml-prev{margin:10px 0;border:1px solid var(--bd);border-radius:12px;padding:10px;background:#fff;overflow:auto}
+.eml-pasos{font-size:13.5px;margin:6px 0 10px;padding-left:20px}
+.eml-acc{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.eml-ok{margin-top:10px;font-size:13px;background:#E3F4EA;color:#1E6B3A;border-radius:10px;padding:8px 10px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -749,25 +756,34 @@ $("#fecha").valueAsDate=new Date();sgDraw();draw();go(0);
     post({}).then(function(res){
       if (res.ok){ toast('✉️ Ficha enviada a '+para+'.'); return; }
       if (res.error !== 'sin_proveedor'){ toast('No se pudo enviar ('+(res.error||'error')+').'); return; }
-      // Sin envío automático: correo listo (.eml) con el formato de PDC y el botón "Ver mi ficha" (SIN adjunto: la ficha está en el enlace)
+      // Sin envío automático: ventana con la vista previa del correo con formato PDC. Al pulsar el botón (clic fresco del usuario)
+      // se copia la versión CON FORMATO y se abre Outlook con el cuerpo vacío: solo hay que pegar (Ctrl+V) y Enviar.
       var me = cqUser() || {}, asunto = 'Resultado de tu evaluación de calidad · '+r.d+' · Nota '+fx(r.n), link = cqEnlaceFicha(r);
-      var html = '<div style="font-family:Arial,sans-serif;color:#0F141B;max-width:560px"><div style="background:#00216F;color:#fff;padding:14px 18px;border-bottom:4px solid #FF5100"><b style="font-size:17px">Control y Calidad de Llamadas</b><br><span style="font-size:12px">Grupo PDC · AVON</span></div>'
-        + '<div style="padding:16px 18px"><p>Hola <b>'+esc(r.g)+'</b>,</p><p>Te comparto el resultado de tu evaluación de calidad de la llamada del <b>'+esc(r.d)+'</b>:</p>'
-        + '<p style="font-size:30px;margin:8px 0;color:#FF5100"><b>'+fx(r.n)+'</b><span style="font-size:15px;color:#606060"> / 100 · '+esc(lvl(r.n)[1])+'</span></p>'
-        + '<p>Puedes ver el detalle de cada criterio, las observaciones, escuchar el audio y firmar tu ficha aquí:</p>'
-        + '<p><a href="'+link+'" style="display:inline-block;background:#00216F;color:#ffffff;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:bold">Ver mi ficha de calidad</a></p>'
-        + '<p style="color:#606060;font-size:12px">Si el botón no abre, copia este enlace: '+link+'<br>Entra con tu nombre completo, tu correo de trabajo y la contraseña del equipo.</p>'
-        + '<p>Saludos,<br><b>'+esc(me.nombre||'')+'</b><br><span style="color:#606060;font-size:12px">'+esc(me.email||'')+'</span></p></div></div>';
-      // El "nuevo Outlook" no abre bien los .eml; se abre Outlook DIRECTO (sin descargar nada) con el mensaje y el enlace,
-      // y además se copia la versión con diseño de PDC por si la quieren pegar (Ctrl+V).
+      var td = 'font-family:Arial,Helvetica,sans-serif;color:#0F141B;font-size:14px;line-height:1.5;';
+      var html = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="560" style="border-collapse:collapse;max-width:560px;'+td+'">'
+        + '<tr><td bgcolor="#00216F" style="background:#00216F;color:#ffffff;padding:14px 18px;border-bottom:4px solid #FF5100;font-family:Arial,Helvetica,sans-serif"><b style="font-size:17px;color:#ffffff">Control y Calidad de Llamadas</b><br><span style="font-size:12px;color:#cfe0f5">Grupo PDC · AVON</span></td></tr>'
+        + '<tr><td style="padding:16px 18px;'+td+'"><p style="margin:0 0 10px">Hola <b>'+esc(r.g)+'</b>,</p>'
+        + '<p style="margin:0 0 6px">Te comparto el resultado de tu evaluación de calidad de la llamada del <b>'+esc(r.d)+'</b>:</p>'
+        + '<p style="margin:6px 0 12px;font-size:32px;color:#FF5100;font-family:Arial,Helvetica,sans-serif"><b>'+fx(r.n)+'</b><span style="font-size:15px;color:#606060"> / 100 · '+esc(lvl(r.n)[1])+'</span></p>'
+        + '<p style="margin:0 0 12px">Puedes ver el detalle de cada criterio, las observaciones, escuchar el audio y firmar tu ficha aquí:</p>'
+        + '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#00216F" style="background:#00216F;border-radius:22px;padding:10px 22px"><a href="'+link+'" style="color:#ffffff;text-decoration:none;font-weight:bold;font-family:Arial,Helvetica,sans-serif;font-size:14px">Ver mi ficha de calidad</a></td></tr></table>'
+        + '<p style="margin:12px 0;color:#606060;font-size:12px">Si el botón no abre, copia este enlace: <a href="'+link+'" style="color:#00216F">'+link+'</a><br>Entra con tu nombre completo, tu correo de trabajo y la contraseña del equipo.</p>'
+        + '<p style="margin:12px 0 0">Saludos,<br><b>'+esc(me.nombre||'')+'</b><br><span style="color:#606060;font-size:12px">'+esc(me.email||'')+'</span></p></td></tr></table>';
       var texto = 'Hola '+r.g+',\n\nTe comparto el resultado de tu evaluación de calidad de la llamada del '+r.d+': obtuviste '+fx(r.n)+' de 100 ('+lvl(r.n)[1]+').\n\n'
         + 'Puedes ver el detalle de cada criterio, las observaciones, escuchar el audio y firmar tu ficha aquí:\n'+link+'\n\n'
         + 'Entra con tu nombre completo, tu correo de trabajo y la contraseña del equipo.\n\nSaludos,\n'+(me.nombre||'');
-      var copiado = false;
-      try{ if (navigator.clipboard && window.ClipboardItem){ navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type:'text/html'}), 'text/plain': new Blob([texto], {type:'text/plain'})})]).then(function(){ copiado = true; }).catch(function(){}); } }catch(e){}
-      location.href = 'mailto:'+encodeURIComponent(para)+'?'+(copia==='si' && me.email ? 'cc='+encodeURIComponent(me.email)+'&' : '')+'subject='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(texto);
-      setTimeout(function(){ cqAvisoMail(para, copiado); }, 400);
-      post({modo:'outlook'}).catch(function(){});
+      var mailto = function(body){ return 'mailto:'+encodeURIComponent(para)+'?'+(copia==='si' && me.email ? 'cc='+encodeURIComponent(me.email)+'&' : '')+'subject='+encodeURIComponent(asunto)+(body?'&body='+encodeURIComponent(body):''); };
+      cqVentanaCorreo({para: para, html: html,
+        abrir: function(){
+          var ok = function(){ location.href = mailto(''); post({modo:'outlook'}).catch(function(){}); return true; };
+          try{
+            if (navigator.clipboard && window.ClipboardItem){
+              return navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type:'text/html'}), 'text/plain': new Blob([texto], {type:'text/plain'})})])
+                .then(ok).catch(function(){ location.href = mailto(texto); post({modo:'outlook'}).catch(function(){}); return false; });
+            }
+          }catch(e){}
+          location.href = mailto(texto); post({modo:'outlook'}).catch(function(){}); return Promise.resolve(false);
+        }});
     }).catch(function(){ toast('No se pudo preparar el correo. Revisa tu conexión.'); });
   };
   // Correo .eml (borrador sin enviar) con el PDF adjunto
@@ -786,6 +802,27 @@ $("#fecha").valueAsDate=new Date();sgDraw();draw();go(0);
       '--'+bnd, 'Content-Type: application/pdf; name="'+ascii+'"', 'Content-Transfer-Encoding: base64',
       'Content-Disposition: attachment; filename="'+ascii+'"; filename*=UTF-8\'\''+encodeURIComponent(o.adjunto), '', wrap76(o.b64), '', '--'+bnd+'--', '');
     return L.join('\r\n');
+  };
+  window.cqVentanaCorreo = function(o){
+    var m = document.getElementById('emlAviso');
+    if (!m){ m = document.createElement('div'); m.id = 'emlAviso'; m.className = 'eml-aviso'; document.body.appendChild(m); }
+    m.innerHTML = '<div class="eml-box eml-wide"><b>✉️ Correo para '+esc(o.para)+'</b>'
+      + '<div class="eml-prev">'+o.html+'</div>'
+      + '<ol class="eml-pasos"><li>Pulsa <b>Copiar y abrir Outlook</b>.</li><li>En el cuerpo del correo presiona <b>Ctrl + V</b> (pegar): queda con los colores y el botón.</li><li>Da <b>Enviar</b>.</li></ol>'
+      + '<div class="eml-acc"><button class="b s" type="button" data-x="cerrar">Cancelar</button><button class="b" type="button" data-x="abrir">📋 Copiar y abrir Outlook</button></div>'
+      + '<div class="eml-ok" hidden></div></div>';
+    m.hidden = false;
+    m.onclick = function(e){
+      var b = e.target.closest('button[data-x]'); if (!b) return;
+      if (b.dataset.x === 'cerrar'){ m.hidden = true; return; }
+      b.disabled = true;
+      o.abrir().then(function(conFormato){
+        var ok = m.querySelector('.eml-ok'); ok.hidden = false;
+        ok.innerHTML = conFormato ? '✅ Copiado con formato. En Outlook haz clic en el cuerpo del mensaje y presiona <b>Ctrl + V</b>.'
+                                  : 'Tu navegador no permitió copiar con formato: el correo se abrió con el texto y el enlace. Puedes enviarlo así.';
+        b.textContent = '📋 Volver a copiar y abrir'; b.disabled = false;
+      });
+    };
   };
   window.cqAvisoMail = function(para, copiado){
     var m = document.getElementById('emlAviso');
